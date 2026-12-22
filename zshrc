@@ -62,6 +62,9 @@ pastefinish() {
 zstyle :bracketed-paste-magic paste-init pasteinit
 zstyle :bracketed-paste-magic paste-finish pastefinish
 
+# docker completions; has to be before compinit runs below
+fpath=($HOME/.docker/completions $fpath)
+
 # oh-my-zsh options below
 if [[ -d "$HOME/.oh-my-zsh" ]]; then
   # Path to your oh-my-zsh installation.
@@ -129,6 +132,12 @@ if [[ -d "$HOME/.oh-my-zsh" ]]; then
     history-substring-search # has to be after syntax highlighting
   )
 
+  # zsh distrusts completions owned by another user, so skip that check when brew
+  # belongs to a different account (e.g. the admin user on a shared mac)
+  if [[ -d /opt/homebrew && ! -O /opt/homebrew ]]; then
+    ZSH_DISABLE_COMPFIX=true
+  fi
+
   # User configuration
   source $ZSH/oh-my-zsh.sh
 
@@ -176,6 +185,10 @@ if [[ -d "$HOME/.oh-my-zsh" ]]; then
 %{$fg[yellow]%}✗%{$reset_color%}"
   ZSH_THEME_GIT_PROMPT_CLEAN="%{$fg[blue]%})
 %{$reset_color%}"
+else
+  # oh-my-zsh normally runs compinit; -i skips insecure files without prompting
+  autoload -Uz compinit
+  compinit -i
 fi
 
 
@@ -210,12 +223,6 @@ if [ -d "/opt/homebrew/opt/ruby/bin" ]; then
 fi
 
 export PLAYDATE_SDK_PATH="$HOME/Developer/PlaydateSDK"
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/mngyuan/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
 
 # bun completions
 [ -s "/Users/mngyuan/.bun/_bun" ] && source "/Users/mngyuan/.bun/_bun"
